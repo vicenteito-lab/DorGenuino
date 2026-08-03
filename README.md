@@ -2,30 +2,42 @@
 
 Servo meuServo;
 
-const int pinoServo = 9;
-const int pinoLED = 13;
-const int pinoPotenciometro = A0;
-
 void setup() {
-  meuServo.attach(pinoServo);
-  pinMode(pinoLED, OUTPUT);
- 
+  
+  pinMode(2, OUTPUT); // TRIG
+  pinMode(3, INPUT);  // ECHO
+  pinMode(4, OUTPUT); // LED
+  pinMode(5, OUTPUT); // SERVO
+
+  meuServo.attach(5);
+
+  digitalWrite(4, HIGH);
+  meuServo.write(90);
+  delay(2000);
+  digitalWrite(4, LOW);
+  meuServo.write(0);
+}
 
 void loop() {
-  // Lê a posição do potenciômetro (0 a 1023)
-  int valorPot = analogRead(pinoPotenciometro);
-  
-  // Converte a leitura do potenciômetro para ângulos (0 a 180 graus)
-  int angulo = map(valorPot, 0, 1023, 0, 180);
-  
-  // Move o motor para a posição girada no potenciômetro
-  meuServo.write(angulo);
-  
-  // Verifica se o motor está na faixa de 90 graus (damos uma margem de 88° a 92° para ser fácil acertar)
-  if (angulo >= 88) {
-    digitalWrite(pinoLED, HIGH); // ACENDE O LED
-  }else if(angulo <=0){
-  	digitalWrite(pinoLED, LOW);
-  } 
-  delay(15);
-}# DorGenuino
+
+  digitalWrite(2, LOW);
+  delayMicroseconds(2);
+  digitalWrite(2, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(2, LOW);
+
+
+  long tempo = pulseIn(3, HIGH, 30000);
+  int distancia = tempo * 0.034 / 2;
+
+
+  if (distancia > 0 && distancia <= 50) {
+    digitalWrite(4, HIGH);
+    meuServo.write(100);
+  } else {
+    digitalWrite(4, LOW);
+    meuServo.write(0);
+  }
+
+  delay(200);
+}
